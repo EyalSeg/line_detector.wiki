@@ -39,7 +39,9 @@ We can now discard the objects height coordinates. Doing so will result in a "bi
 Due to the prior assumption, we can assume that there is a polynomial that represents our queue. We can interpolate the computed positions to retrieve said polynomial. However, we need to be careful not to over/under-fit.
 ![](https://user-images.githubusercontent.com/10437548/69554999-31f22b00-0fab-11ea-867b-543218c75369.png)
 
-Note that we will interpolate only with the last few people in the line. Thus, we can safely assume that the line (for these last people) can be interpolated by a polynomial with degree less than of equal to 4. So, we can compute 3 polynomials (each with a different degree) and score them by their accuracy. Then we will "punish" a polynomial by it's degree, so we would prefer lower degrees if possible. To do that we need a function to adjust a polynomial loss - we have used `loss = loss * (loss_magic_num ** degree)` where. After some testing, a `loss_magic_num` of 4 seems well-adjusted.
+Note that we will interpolate only with the last few people in the line. Thus, we can safely assume that the line (for these last people) can be interpolated by a polynomial with degree less than 4. So, we can compute 3 polynomials (each with a different degree) and score them by their accuracy. Then we will "punish" a polynomial by it's degree, so we would prefer lower degrees if possible. To do that we need a function to adjust a polynomial loss - we have used 
+`loss = loss * (loss_magic_num ** degree)`.
+ After some testing, a `loss_magic_num` of 4 seems well-adjusted.
 
 We now need to extrapolate - find a position on the polynomial which is `distance` away from the last person.
 Such position can be found in the following manner: 
@@ -48,8 +50,9 @@ Such position can be found in the following manner:
 * let `f(a) = |(a, p(a) - lp|`, meaning the distance of the point in the polynomial matching `a` from the last person.
 * let `g(a) = f(a) - distance`. Observe that for `a0` a root of `g`, the point `(a0, p(a0))` is exactly `distance` away from `lp` and is on the polynomial.
 * find `a0` a root of `g` using some method
-* compute the angle from '(a0, p(a0))' to 'lp'
-* return said angle and '(a0, p(a0))`
+* compute the angle from `(a0, p(a0))` to `lp`
+* return said angle and `(a0, p(a0))`
 
 Observe that the computed angle and position represent a pose, which is the next position in the line.
+The algorithm is finished.
 
